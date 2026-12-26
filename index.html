@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPEED ZONE BD — অফিসিয়াল মেমো ও রসিদ</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; }
+    body { margin: 0; background-color: #e2e8f0; padding: 20px; color: #0b132b; }
+    .wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+    .panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 24px; box-shadow: 0 12px 28px -10px rgb(11 19 43 / 16%); }
+    h1 { font-size: 22px; font-weight: 900; text-align: center; color: #0b132b; margin: 0 0 4px; letter-spacing: 0.4px; }
+    .subtitle { font-size: 13px; text-align: center; color: #475569; margin: 0 0 20px; }
+
+    .field { margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
+    input, select { width: 100%; padding: 11px 12px; border: 1.5px solid #94a3b8; border-radius: 8px; font-size: 15px; color: #0b132b; background: #fff; }
+    input:focus, select:focus { outline: none; border-color: #0f172a; box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.14); }
+
+    .calc-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 13px 14px; margin-bottom: 14px; font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .calc-box.due { background: #fef3c7; border-color: #d97706; color: #78350f; }
+    .amount { font-size: 18px; font-weight: 900; color: #0b132b; }
+    .calc-box.due .amount { color: #92400e; }
+
+    .pay-card { display: grid; grid-template-columns: 82px 1fr 125px; gap: 8px; align-items: center; padding: 10px; background: #f8fafc; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 10px; }
+    .pay-bkash { border-left: 4px solid #e2136e; }
+    .pay-nagad { border-left: 4px solid #ec1c24; }
+    .pay-tag { font-weight: 800; font-size: 12px; padding: 7px 8px; border-radius: 5px; text-align: center; color: #fff; }
+    .pay-bkash .pay-tag { background: #e2136e; }
+    .pay-nagad .pay-tag { background: #ec1c24; }
+    .pay-card input { text-align: center; font-family: monospace; letter-spacing: 1px; font-weight: 700; }
+
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 15px; font-weight: 800; cursor: pointer; color: #fff; text-align: center; transition: opacity 0.2s; }
+    .btn-dl { background: #0b132b; margin-top: 8px; }
+    .btn-dl:hover { opacity: 0.92; }
+    .btn-print { background: #b91c1c; margin-top: 8px; }
+
+    #receipt {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff 0%, #fcfcfd 100%);
+      padding: 26px;
+      border-radius: 14px;
+      border: 2px solid #0b132b;
+      box-shadow: 0 14px 32px -12px rgb(11 19 43 / 22%);
+      display: none;
+    }
+    #receipt.exporting {
+      display: block !important;
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 560px;
+      z-index: -1;
+    }
+    #receipt::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 6px;
+      background: linear-gradient(90deg, #0b132b 0%, #b91c1c 55%, #d97706 100%);
+      z-index: 2;
+    }
+
+    .rec-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 0; }
+    .rec-watermark-circle {
+      width: 340px; height: 340px; max-width: 82%; max-height: 82%;
+      aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      padding: 14px; background: rgba(255, 255, 255, 0.75);
+      border: 2px dashed rgba(11, 19, 43, 0.14);
+      opacity: 0.18; filter: none;
+    }
+    .rec-watermark-circle img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: none; }
+    .rec-watermark-text { font-size: 34px; font-weight: 900; letter-spacing: 2px; color: #0b132b; text-align: center; user-select: none; }
+    .rec-content { position: relative; z-index: 1; }
+
+    .rec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid #0b132b; padding-bottom: 14px; margin-bottom: 16px; }
+    .rec-brand-wrap { display: flex; align-items: center; gap: 12px; }
+    .rec-logo-box { width: 64px; height: 64px; border-radius: 50%; border: 2.5px solid #0b132b; background: #ffffff; padding: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    .rec-logo-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: none; }
+    .rec-logo-fallback { font-weight: 900; font-size: 15px; color: #0b132b; letter-spacing: 0.5px; }
+    .rec-brand { font-size: 20px; font-weight: 900; color: #0b132b; margin: 0; line-height: 1.15; letter-spacing: 0.3px; }
+    .rec-sub { font-size: 11.5px; font-weight: 600; color: #475569; margin-top: 3px; }
+    .rec-badge { background: #0b132b; color: #fbbf24; border: 1px solid #0b132b; font-size: 11.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+
+    .rec-customer-card { background: rgba(248, 250, 252, 0.86); border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
+    .rec-meta-row { display: grid; grid-template-columns: 128px 1fr; gap: 8px; font-size: 13.5px; padding: 5.5px 0; align-items: start; border-bottom: 1px dashed #cbd5e1; }
+    .rec-meta-row:last-child { border-bottom: none; }
+    .rec-meta-label { color: #475569; font-weight: 700; }
+    .rec-meta-val, .rec-pay-row > * { min-width: 0; }
+    .rec-meta-val { color: #0b132b; font-weight: 800; word-break: break-word; }
+
+    .rec-table { border: 1.5px solid #0b132b; border-radius: 10px; overflow: hidden; }
+    .rec-item { display: flex; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    .rec-item:last-child { border-bottom: none; }
+    .rec-total { font-weight: 900; background: rgba(11, 19, 43, 0.94); color: #ffffff; }
+    .rec-advance { color: #065f46; font-weight: 800; background: rgba(209, 250, 229, 0.86); }
+    .rec-due { color: #78350f; font-weight: 900; background: rgba(254, 243, 199, 0.92); border-top: 2px solid #d97706; }
+
+    .rec-pay-box { margin-top: 16px; background: rgba(248, 250, 252, 0.88); border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px; }
+    .rec-pay-title { font-size: 12.5px; font-weight: 800; color: #0b132b; margin-bottom: 8px; }
+    .rec-pay-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 8px; align-items: center; font-size: 13px; padding: 8px 10px; border-radius: 7px; background: rgba(255, 255, 255, 0.95); border: 1px solid #cbd5e1; margin-bottom: 6px; }
+    .rec-pay-row:last-child { margin-bottom: 0; }
+    .pill-bkash { background: #e2136e; color: #fff; font-weight: 800; font-size: 11px; padding: 3px 8px; border-radius: 4px; text-align: center; }
+    .pill-nagad { background: #ec1c24; color: #fff; font-weight: 800; font-size: 11px; padding: 3px 8px; border-radius: 4px; text-align: center; }
+
+    .rec-footer { margin-top: 16px; padding-top: 12px; border-top: 2px solid #0b132b; font-size: 11.5px; text-align: center; color: #1e293b; font-weight: 600; line-height: 1.55; }
+    .rec-contact { margin-top: 5px; font-weight: 900; color: #0b132b; font-size: 12.5px; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none; }
+      #receipt { display: block !important; border: 1.5px solid #0b132b; box-shadow: none; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel no-print">
+      <h1>SPEED ZONE BD</h1>
+      <div class="subtitle">অফিসিয়াল অর্ডার মেমো ও রসিদ জেনারেটর</div>
+
+      <div class="field">
+        <label>ব্র্যান্ড লোগো পরিবর্তন (গোল হেডার + ব্যাকগ্রাউন্ড ওয়াটারমার্ক):</label>
+        <input type="file" id="logoUpload" accept="image/*" onchange="handleLogoUpload(event)" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label>কাস্টমারের নাম:</label><input type="text" id="custName" placeholder="কাস্টমারের নাম" oninput="calculate()" /></div>
+        <div class="field"><label>ফোন নম্বর:</label><input type="tel" id="custPhone" maxlength="11" placeholder="01XXXXXXXXX" oninput="calculate()" /></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label>বোর্ড / বুটের সাইজ:</label><input type="text" id="bootSize" placeholder="যেমন: 41, 42, 43" oninput="calculate()" /></div>
+        <div class="field"><label>জেলা:</label><input type="text" id="custDistrict" placeholder="জেলা লিখুন" oninput="calculate()" /></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label>থানা / উপজেলা:</label><input type="text" id="custThana" placeholder="থানা বা উপজেলা" oninput="calculate()" /></div>
+        <div class="field"><label>ঠিকানা:</label><input type="text" id="custAddress" placeholder="গ্রাম / রাস্তা / বাজার" oninput="calculate()" /></div>
+      </div>
+
+      <div class="field"><label>Total Price (সর্বমোট মূল্য):</label><input type="number" id="totalPrice" value="1300" placeholder="1300" oninput="calculate()" /></div>
+      <div class="field"><label>Advance Delivery Charge (অ্যাডভান্স ডেলিভারি চার্জ):</label><input type="number" id="advanceAmount" value="150" placeholder="150" oninput="calculate()" /></div>
+
+      <div class="calc-box due"><span>Remaining / বাকি আছে:</span><span class="amount">৳ <span id="outDue">1,150</span></span></div>
+
+      <div class="field">
+        <label>পেমেন্ট মেথড (বিকাশ / নগদ — পেমেন্ট নম্বর):</label>
+        <div class="pay-card pay-bkash">
+          <div class="pay-tag">bKash</div>
+          <input type="tel" id="bkashNum" maxlength="11" placeholder="01XXXXXXXXX" value="01804531782" oninput="calculate()" />
+          <select id="bkashType" onchange="calculate()"><option value="Send Money">Send Money</option><option value="Cash Out">Cash Out</option><option value="Payment">Payment</option></select>
+        </div>
+        <div class="pay-card pay-nagad">
+          <div class="pay-tag">Nagad</div>
+          <input type="tel" id="nagadNum" maxlength="11" placeholder="01XXXXXXXXX" value="01918099690" oninput="calculate()" />
+          <select id="nagadType" onchange="calculate()"><option value="Send Money">Send Money</option><option value="Cash Out">Cash Out</option><option value="Payment">Payment</option></select>
+        </div>
+      </div>
+
+      <div class="field"><label>সাপোর্ট / WhatsApp নম্বর:</label><input type="tel" id="supportNum" maxlength="11" value="01918099690" oninput="calculate()" /></div>
+
+      <button class="btn btn-dl" id="dlBtn" onclick="downloadReceipt()">অফিসিয়াল রসিদ ডাউনলোড করুন (PNG)</button>
+      <button class="btn btn-print" onclick="window.print()">রসিদ প্রিন্ট করুন</button>
+    </div>
+
+    <div id="receipt" class="panel">
+      <div class="rec-watermark">
+        <div class="rec-watermark-circle">
+          <img id="recWatermarkImg" alt="Watermark Logo" crossorigin="anonymous" />
+          <span id="recWatermarkText" class="rec-watermark-text">SPEED ZONE BD</span>
+        </div>
+      </div>
+      <div class="rec-content">
+        <div class="rec-head">
+          <div class="rec-brand-wrap">
+            <div class="rec-logo-box">
+              <img id="recLogoImg" alt="SPEED ZONE BD Logo" crossorigin="anonymous" />
+              <span id="recLogoFallback" class="rec-logo-fallback">SZ</span>
+            </div>
+            <div><p class="rec-brand">SPEED ZONE BD</p><div class="rec-sub">অফিসিয়াল অর্ডার মেমো</div></div>
+          </div>
+          <span class="rec-badge" id="recBadge">অ্যাডভান্স গৃহীত</span>
+        </div>
+
+        <div class="rec-customer-card">
+          <div class="rec-meta-row"><span class="rec-meta-label">কাস্টমারের নাম:</span><span class="rec-meta-val" id="recName">-</span></div>
+          <div class="rec-meta-row"><span class="rec-meta-label">ফোন নম্বর:</span><span class="rec-meta-val" id="recPhone">-</span></div>
+          <div class="rec-meta-row"><span class="rec-meta-label">বোর্ড / বুটের সাইজ:</span><span class="rec-meta-val" id="recSize">-</span></div>
+          <div class="rec-meta-row"><span class="rec-meta-label">জেলা:</span><span class="rec-meta-val" id="recDistrict">-</span></div>
+          <div class="rec-meta-row"><span class="rec-meta-label">থানা / উপজেলা:</span><span class="rec-meta-val" id="recThana">-</span></div>
+          <div class="rec-meta-row"><span class="rec-meta-label">ঠিকানা:</span><span class="rec-meta-val" id="recAddress">-</span></div>
+        </div>
+
+        <div class="rec-table">
+          <div class="rec-item rec-total"><span>টোটাল প্রাইস (Total Price)</span><strong id="recTotal">৳ 1,300</strong></div>
+          <div class="rec-item rec-advance"><span>অ্যাডভান্স ডেলিভারি চার্জ</span><strong id="recAdvance">৳ 150</strong></div>
+          <div class="rec-item rec-due"><span>বাকি আছে (Remaining)</span><strong id="recDue">৳ 1,150</strong></div>
+        </div>
+
+        <div class="rec-pay-box">
+          <div class="rec-pay-title">পেমেন্ট করার নম্বর (bKash / Nagad):</div>
+          <div class="rec-pay-row"><span class="pill-bkash">bKash</span><strong id="recBkashNum" style="font-family: monospace; font-size: 14px; text-align: center;">01804531782</strong><span id="recBkashType" style="color: #334155; font-weight: 700;">Send Money</span></div>
+          <div class="rec-pay-row"><span class="pill-nagad">Nagad</span><strong id="recNagadNum" style="font-family: monospace; font-size: 14px; text-align: center;">01918099690</strong><span id="recNagadType" style="color: #334155; font-weight: 700;">Send Money</span></div>
+        </div>
+
+        <div class="rec-footer">
+          <div><span id="recFooterAdv">১৫০</span> টাকা অ্যাডভান্স ডেলিভারি চার্জ কনফার্ম হয়েছে — অবশিষ্ট <span id="recFooterDue">১,১৫০</span> টাকা অনলাইন পেমেন্টের মাধ্যমে পরিশোধযোগ্য।</div>
+          <div class="rec-contact">সাপোর্ট / WhatsApp: <span id="recSupport">01918099690</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+    <script>
+    const DEFAULT_LOGO_URL = './logo.png';
+
+    function applyLogoSrc(src) {
+      const img = document.getElementById('recLogoImg');
+      const fallback = document.getElementById('recLogoFallback');
+      const wmImg = document.getElementById('recWatermarkImg');
+      const wmText = document.getElementById('recWatermarkText');
+      if (!src) return;
+      img.decoding = 'async';
+      wmImg.decoding = 'async';
+      img.onload = () => { img.style.display = 'block'; fallback.style.display = 'none'; };
+      img.onerror = () => { img.style.display = 'none'; fallback.style.display = 'inline'; };
+      wmImg.onload = () => { wmImg.style.display = 'block'; wmText.style.display = 'none'; };
+      wmImg.onerror = () => { wmImg.style.display = 'none'; wmText.style.display = 'inline'; };
+      img.src = src;
+      wmImg.src = src;
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        try { localStorage.setItem('sz_custom_logo', dataUrl); } catch (_) {}
+        applyLogoSrc(dataUrl);
+        event.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function formatMoney(num) { return '৳ ' + num.toLocaleString('en-IN'); }
+    function toBengaliDigits(value) {
+      const map = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      return String(value).replace(/\d/g, d => map[Number(d)]);
+    }
+    function sanitizeFilenamePart(text) {
+      const cleaned = String(text || 'customer').trim().replace(/[^\w\u0980-\u09FF-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      return cleaned || 'customer';
+    }
+
+    function calculate() {
+      const total = parseFloat(document.getElementById('totalPrice').value) || 0;
+      const advance = parseFloat(document.getElementById('advanceAmount').value) || 0;
+      const due = Math.max(0, total - advance);
+
+      document.getElementById('outDue').textContent = due.toLocaleString('en-IN');
+      document.getElementById('recBadge').textContent = due === 0 && total > 0 ? 'সম্পূর্ণ পরিশোধিত' : 'অ্যাডভান্স গৃহীত';
+      document.getElementById('recName').textContent = document.getElementById('custName').value.trim() || '-';
+      document.getElementById('recPhone').textContent = document.getElementById('custPhone').value.trim() || '-';
+      document.getElementById('recSize').textContent = document.getElementById('bootSize').value.trim() || '-';
+      document.getElementById('recDistrict').textContent = document.getElementById('custDistrict').value.trim() || '-';
+      document.getElementById('recThana').textContent = document.getElementById('custThana').value.trim() || '-';
+      document.getElementById('recAddress').textContent = document.getElementById('custAddress').value.trim() || '-';
+      document.getElementById('recTotal').textContent = formatMoney(total);
+      document.getElementById('recAdvance').textContent = formatMoney(advance);
+      document.getElementById('recDue').textContent = formatMoney(due);
+      document.getElementById('recFooterAdv').textContent = toBengaliDigits(advance.toLocaleString('en-IN'));
+      document.getElementById('recFooterDue').textContent = toBengaliDigits(due.toLocaleString('en-IN'));
+      document.getElementById('recBkashNum').textContent = document.getElementById('bkashNum').value.trim() || '-';
+      document.getElementById('recBkashType').textContent = document.getElementById('bkashType').value;
+      document.getElementById('recNagadNum').textContent = document.getElementById('nagadNum').value.trim() || '-';
+      document.getElementById('recNagadType').textContent = document.getElementById('nagadType').value;
+      document.getElementById('recSupport').textContent = document.getElementById('supportNum').value.trim() || '-';
+    }
+
+    async function downloadReceipt() {
+      calculate();
+      const btn = document.getElementById('dlBtn');
+      const receiptEl = document.getElementById('receipt');
+      if (typeof html2canvas !== 'function') {
+        alert('PNG লাইব্রেরি লোড হয়নি। "রসিদ প্রিন্ট করুন" ব্যবহার করুন।');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'রসিদ তৈরি হচ্ছে...';
+      receiptEl.classList.add('exporting');
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 120)));
+        const canvas = await html2canvas(receiptEl, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+        const custName = sanitizeFilenamePart(document.getElementById('custName').value);
+        const fileName = `SPEED-ZONE-BD-Memo-${custName}.png`;
+        canvas.toBlob((blob) => {
+          if (!blob) { alert('PNG তৈরি করা যায়নি। "রসিদ প্রিন্ট করুন" চেপে Save as PDF করুন।'); return; }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }, 'image/png');
+      } catch (err) {
+        console.error(err);
+        alert('ডাউনলোডে সমস্যা হয়েছে। Chrome-এ খুলুন বা প্রিন্ট অপশন ব্যবহার করুন।');
+      } finally {
+        receiptEl.classList.remove('exporting');
+        btn.disabled = false;
+        btn.textContent = 'অফিসিয়াল রসিদ ডাউনলোড করুন (PNG)';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedLogo = localStorage.getItem('sz_custom_logo');
+        applyLogoSrc(savedLogo || DEFAULT_LOGO_URL);
+      } catch (_) {
+        applyLogoSrc(DEFAULT_LOGO_URL);
+      }
+      calculate();
+    });
+  </script>
+</body>
+</html>
